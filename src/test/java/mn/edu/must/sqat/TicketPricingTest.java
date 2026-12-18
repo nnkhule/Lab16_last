@@ -102,4 +102,17 @@ class TicketPricingTest {
     void finalPriceByDayAndGroup(int age, boolean weekend, int size, int expected) {
         assertEquals(expected, tp.finalPrice(age, weekend, size));
     }
+
+    @Test
+    void groupDiscountNeverRaisesPrice() {
+        for (int age = 0; age <= 120; age++) {
+            for (boolean weekend : new boolean[] {false, true}) {
+                String context = "age=" + age + ", weekend=" + weekend;
+                int regular = tp.finalPrice(age, weekend, 9);
+                int discounted = tp.finalPrice(age, weekend, 10);
+                assertTrue(discounted >= 0 && discounted <= regular, context);
+                assertEquals(regular * 85 / 100, discounted, context);
+            }
+        }
+    }
 }
